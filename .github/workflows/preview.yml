@@ -38,6 +38,8 @@ jobs:
         name: Prepare one preview identity before matrix workers
         run: python3 tools/prepare_preview_signing.py prepare
   portable-checks:
+    outputs:
+      publish: ${{ steps.snapshot.outputs.publish }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -61,6 +63,46 @@ jobs:
           path: |
             dist/HTML-*.png
             dist/HTML-TESTS.json
+      - name: Verify the offline snapshot on publication
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: |
+          git fetch --no-tags --depth=1 origin "${{ github.event.before }}" || exit 1
+          if git diff --quiet "${{ github.event.before }}" HEAD -- docs/downloads/OpenEmergencyHandbook-offline.html; then
+            exit 0
+          fi
+          cmp dist/OpenEmergencyHandbook-offline.html docs/downloads/OpenEmergencyHandbook-offline.html
+          (cd docs/downloads && sha256sum --check SHA256SUMS.txt)
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+        id: snapshot
+      - uses: actions/upload-artifact@v4
+        if: steps.snapshot.outputs.publish == 'true'
+        with:
+          name: offline-preview
+          if-no-files-found: error
+          path: |
+            docs/downloads/OpenEmergencyHandbook-offline.html
+            docs/downloads/SHA256SUMS.txt
+  publish-offline-preview:
+    needs: portable-checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && needs.portable-checks.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-preview
+          path: portable
+      - name: Publish browser preview separately from signed Android packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd portable
+          sha256sum --check SHA256SUMS.txt
+          gh release create "offline-${GITHUB_RUN_NUMBER}" OpenEmergencyHandbook-offline.html SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Open Emergency Handbook — offline browser preview ${GITHUB_RUN_NUMBER}" \
+            --notes "Save the HTML file and open it locally. Includes 30 guides in English and German, bilingual search and in-guide language switching. Incomplete, professionally unreviewed drafts. Follow emergency services. No live alerts. No APK or change to Android signing. / HTML-Datei lokal speichern und im Browser öffnen. Unvollständige, fachlich ungeprüfte Entwürfe. Anweisungen der Rettungsdienste folgen. Keine Live-Warnungen. Keine APK."
   build-and-test:
     needs: prepare-signing
     runs-on: ubuntu-latest

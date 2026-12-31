@@ -4,9 +4,19 @@ Free, open-source, downloadable Android emergency handbook. Fork of [ligi/Surviv
 
 **Development preview: all summaries/translations are unreviewed and coverage is incomplete.** See the in-app About guide and [build specification](docs/BUILD_SPEC.md).
 
+## Offline browser preview
+
+[Download the bilingual handbook](https://github.com/hoyleb/OpenEmergencyHandbook/raw/refs/heads/master/docs/downloads/OpenEmergencyHandbook-offline.html) · [SHA-256](docs/downloads/SHA256SUMS.txt)
+
+Save the HTML file and open it in a browser. Check it in airplane mode before relying on your copy. All 30 guides in both languages are included, even with JavaScript disabled. External source links require a connection. With JavaScript enabled, choose a result, switch languages within the guide, then use **Back to results** to restore your search and category. Search terms stay in memory and are excluded from guide links.
+
+This is a snapshot of the unreviewed 19 October 2026 content with updated navigation and search. It has no live alerts. The Android household plan is separate.
+
+To refresh this download after browser checks pass, copy the generated `dist/OpenEmergencyHandbook-offline.html` into `docs/downloads/` and run `(cd docs/downloads && sha256sum OpenEmergencyHandbook-offline.html > SHA256SUMS.txt)`.
+
 ## Install and test
 
-Successful builds appear in [GitHub Releases](https://github.com/hoyleb/OpenEmergencyHandbook/releases). Download `OpenEmergencyHandbook-preview.apk` on an Android phone (Android 5.0+). Allow installation from the browser/file manager when Android asks. Open **Open Emergency Preview**. This is debug-signed for testing, not a Play Store production release.
+Signed previews that pass the publication guard appear in [GitHub Releases](https://github.com/hoyleb/OpenEmergencyHandbook/releases). Download `OpenEmergencyHandbook-preview.apk` on an Android phone (Android 5.0+). Allow installation from the browser/file manager when Android asks. Open **Open Emergency Preview**. This is debug-signed for testing, not a Play Store production release.
 
 Separate package: `com.hoyleb.openemergency.preview`. No account, subscription, advertising or network/location permission. All 30 English and German guides ship in the APK. External source links require internet through your browser.
 
