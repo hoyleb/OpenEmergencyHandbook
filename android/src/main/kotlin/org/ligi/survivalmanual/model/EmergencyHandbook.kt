@@ -62,7 +62,8 @@ class EmergencyHandbook(private val source: (String) -> String, val language: St
     fun search(query: String) = searchResult(query).articles
 
     fun searchResult(query: String): EmergencySearchResult {
-        val words = normalise(query).split(Regex("\\s+")).filter { it.isNotBlank() }
+        val words = normalise(query).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotBlank() }
+        val phrase = words.joinToString(" ")
         if (words.isEmpty()) return EmergencySearchResult(articles, false)
         fun score(article: EmergencyArticle): Int {
             val title = normalise(article.title)
@@ -74,8 +75,8 @@ class EmergencyHandbook(private val source: (String) -> String, val language: St
                 normalise(article.summary).contains(word) -> 10
                 else -> 1
             } } + when {
-                title.contains(normalise(query)) -> 100
-                normalise(titleAliases[article.id].orEmpty()).contains(normalise(query)) -> 90
+                title.contains(phrase) -> 100
+                normalise(titleAliases[article.id].orEmpty()).contains(phrase) -> 90
                 else -> 0
             }
         }
